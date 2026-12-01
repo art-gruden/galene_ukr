@@ -302,7 +302,7 @@ ServerConnection.prototype.error = function(e) {
 ServerConnection.prototype.send = function(m) {
     if(!this.socket || this.socket.readyState !== this.socket.OPEN) {
         // send on a closed socket doesn't throw
-        throw(new Error('Connection is not open'));
+        throw(new Error('З’єднання не відкрите'));
     }
     return this.socket.send(JSON.stringify(m));
 };
@@ -385,7 +385,7 @@ ServerConnection.prototype.connect = function(url) {
             return;
         }
         if(m.type !== 'handshake' && !sc.version) {
-            sc.error(new Error("Server didn't send handshake"));
+            sc.error(new Error('Сервер не надіслав рукостискання'));
             return;
         }
         sc.lastServerMessage = new Date().valueOf();
@@ -395,7 +395,7 @@ ServerConnection.prototype.connect = function(url) {
                 sc.version = '2';
             } else {
                 sc.version = null;
-                sc.error(new Error(`Unknown protocol version ${m.version}`));
+                sc.error(new Error(`Невідома версія протоколу ${m.version}`));
                 return;
             }
             if(sc.onconnected)
@@ -482,7 +482,7 @@ ServerConnection.prototype.connect = function(url) {
                 for(let t in sc.transferredFiles) {
                     let f = sc.transferredFiles[t];
                     if(f.userid === m.id)
-                        f.fail('user has gone away');
+                        f.fail('користувач вийшов');
                 }
                 delete(sc.users[m.id]);
                 break;
@@ -587,7 +587,7 @@ ServerConnection.prototype.join = async function(group, username, credentials, d
             });
             if(!r.ok)
                 throw new Error(
-                    `The authorisation server said ${r.status} ${r.statusText}`,
+                    `Сервер авторизації відповів ${r.status} ${r.statusText}`,
                 );
             if(r.status === 204) {
                 // no data, fallback to password auth
@@ -597,7 +597,7 @@ ServerConnection.prototype.join = async function(group, username, credentials, d
             let ctype = r.headers.get("Content-Type");
             if(!ctype)
                 throw new Error(
-                    "The authorisation server didn't return a content type",
+                    'Сервер авторизації не повернув тип вмісту',
                 );
             let semi = ctype.indexOf(";");
             if(semi >= 0)
@@ -608,12 +608,12 @@ ServerConnection.prototype.join = async function(group, username, credentials, d
                 let body = await r.text();
                 if(!body)
                     throw new Error(
-                        "The authorisation server returned an empty token",
+                        'Сервер авторизації повернув порожній токен',
                     );
                 m.token = body;
                 break;
             default:
-                throw new Error(`The authorisation server returned ${ctype}`);
+                throw new Error(`Сервер авторизації повернув ${ctype}`);
                 break;
             }
             break;
@@ -708,7 +708,7 @@ ServerConnection.prototype.newUpStream = function(localId) {
         throw new Error('Eek!');
 
     if(typeof RTCPeerConnection === 'undefined')
-        throw new Error("This browser doesn't support WebRTC");
+        throw new Error('Цей браузер не підтримує WebRTC');
 
 
     let pc = new RTCPeerConnection(sc.getRTCConfiguration());
@@ -1898,7 +1898,7 @@ ServerConnection.prototype.sendFile = function(id, file) {
         if(sc.onfiletransfer)
             sc.onfiletransfer.call(sc, f);
         else
-            throw new Error('this client does not implement file transfer');
+            throw new Error('цей клієнт не підтримує передавання файлів');
     } catch(e) {
         f.cancel(e);
         return;
@@ -1933,10 +1933,10 @@ TransferredFile.prototype.receive = async function() {
     if(f.up)
         throw new Error('Receiving in wrong direction');
     if(f.pc)
-        throw new Error('Download already in progress');
+        throw new Error('Завантаження вже триває');
     let pc = new RTCPeerConnection(f.sc.getRTCConfiguration());
     if(!pc) {
-        let err = new Error("Couldn't create peer connection");
+        let err = new Error('Не вдалося створити peer-з’єднання');
         f.fail(err);
         return;
     }
@@ -1961,7 +1961,7 @@ TransferredFile.prototype.receive = async function() {
     f.data = [];
     f.datalen = 0;
     f.dc.onclose = function(e) {
-        f.cancel('remote peer closed connection');
+        f.cancel('віддалена сторона закрила з’єднання');
     };
     try {
         f.dc.binaryType = 'blob';
@@ -2001,10 +2001,10 @@ TransferredFile.prototype.answer = async function(sdp) {
     if(!f.up)
         throw new Error('Sending file in wrong direction');
     if(f.pc)
-        throw new Error('Transfer already in progress');
+        throw new Error('Передавання вже триває');
     let pc = new RTCPeerConnection(f.sc.getRTCConfiguration());
     if(!pc) {
-        let err = new Error("Couldn't create peer connection");
+        let err = new Error('Не вдалося створити peer-з’єднання');
         f.fail(err);
         return;
     }
@@ -2032,7 +2032,7 @@ TransferredFile.prototype.answer = async function(sdp) {
         }
         f.dc = /** @type{RTCDataChannel} */(e.channel);
         f.dc.onclose = function(e) {
-            f.cancel('remote peer closed connection');
+            f.cancel('віддалена сторона закрила з’єднання');
         };
         f.dc.onerror = function(e) {
             /** @ts-ignore */
@@ -2087,12 +2087,12 @@ TransferredFile.prototype.send = async function() {
         while(f.dc.bufferedAmount > f.dc.bufferedAmountLowThreshold) {
             await new Promise((resolve, reject) => {
                 if(!f.dc) {
-                    reject(new Error('File is closed.'));
+                    reject(new Error('Файл закрито.'));
                     return;
                 }
                 f.dc.onbufferedamountlow = function(e) {
                     if(!f.dc) {
-                        reject(new Error('File is closed.'));
+                        reject(new Error('Файл закрито.'));
                         return;
                     }
                     f.dc.onbufferedamountlow = null;
@@ -2163,7 +2163,7 @@ TransferredFile.prototype.receiveData = async function(data) {
     f.dc.onmessage = null;
 
     if(f.datalen != f.size) {
-        f.cancel('extra data at end of file');
+        f.cancel('зайві дані в кінці файлу');
         return;
     }
 
@@ -2210,8 +2210,8 @@ ServerConnection.prototype.fileTransfer = function(id, username, message) {
             version = '1';
         } else {
             sendFileCancel(sc, id, message.id,
-                       `Unknown protocol version ${message.version}; ` +
-                       'perhaps you need to upgrade your client ?');
+                       `Невідома версія протоколу ${message.version}; ` +
+                       'можливо, потрібно оновити клієнт?');
             return;
         }
 
@@ -2225,8 +2225,8 @@ ServerConnection.prototype.fileTransfer = function(id, username, message) {
         let fid = f.fullid();
         if(fid in sc.transferredFiles) {
             sendFileCancel(sc, id, message.id,
-                           'Duplicate file transfer id; ' +
-                           'perhaps you have tried to send a file to yourself?');
+                           'Дубльований ідентифікатор передавання файлу; ' +
+                           'можливо, ви намагаєтесь надіслати файл самому собі?');
             return;
         }
 
@@ -2235,7 +2235,7 @@ ServerConnection.prototype.fileTransfer = function(id, username, message) {
             if(sc.onfiletransfer)
                 sc.onfiletransfer.call(sc, f);
             else {
-                f.cancel('this client does not implement file transfer');
+                f.cancel('цей клієнт не підтримує передавання файлів');
                 return;
             }
         } catch(e) {
@@ -2255,8 +2255,8 @@ ServerConnection.prototype.fileTransfer = function(id, username, message) {
         if((message.version instanceof Array) && message.version.includes('1')) {
             f.version = '1';
         } else {
-            f.cancel(`Unknown protocol version ${message.version}; ` +
-                     'perhaps you need to upgrade your client ?'
+            f.cancel(`Невідома версія протоколу ${message.version}; ` +
+                     'можливо, потрібно оновити клієнт?'
                     );
             return;
         }
@@ -2301,8 +2301,8 @@ ServerConnection.prototype.fileTransfer = function(id, username, message) {
     case 'abort': {
         let f = sc.getTransferredFile(id, message.id);
         if(f)
-            f.cancel(`Obsolete file transfer message ${message.type};` +
-                     ' please upgrade your client');
+            f.cancel(`Застаріле повідомлення передавання файлу ${message.type};` +
+                     ' оновіть, будь ласка, свій клієнт');
         return;
     }
     default:

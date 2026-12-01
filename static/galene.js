@@ -605,7 +605,7 @@ document.getElementById('mutebutton').onclick = function(e) {
     e.preventDefault();
     let localMute = getSettings().localMute;
     if (localMute && !findUpMedia('camera')) {
-        displayMessage('Please use Enable to enable your camera or microphone.');
+        displayMessage('Натисніть «Увімкнути», щоб увімкнути камеру або мікрофон.');
     } else {
         localMute = !localMute;
         setLocalMute(localMute, true);
@@ -933,13 +933,13 @@ async function setMediaChoices(done) {
         let label = d.label;
         if(d.kind === 'videoinput') {
             if(!label)
-                label = `Camera ${cn}`;
+                label = `Камера ${cn}`;
             addSelectOption(getSelectElement('videoselect'),
                             label, d.deviceId);
             cn++;
         } else if(d.kind === 'audioinput') {
             if(!label)
-                label = `Microphone ${mn}`;
+                label = `Мікрофон ${mn}`;
             addSelectOption(getSelectElement('audioselect'),
                             label, d.deviceId);
             mn++;
@@ -955,7 +955,7 @@ async function setMediaChoices(done) {
  */
 function newUpStream(localId) {
     if(!serverConnection)
-        throw new Error("Not connected");
+        throw new Error('Немає з’єднання');
     let c = serverConnection.newUpStream(localId);
     c.onstatus = function(status) {
         setMediaStatus(c);
@@ -1324,7 +1324,7 @@ async function addLocalMedia(localId) {
         if(filter)
             c.userdata.filterDefinition = filter;
         else
-            displayWarning(`Unknown filter ${settings.filter}`);
+            displayWarning(`Невідомий фільтр ${settings.filter}`);
     }
 
     try {
@@ -1344,10 +1344,10 @@ async function addShareMedia() {
     if(!safariScreenshareDone) {
         if(isSafari()) {
             let ok = confirm(
-                'Screen sharing in Safari is broken.  ' +
-                    'It will work at first, ' +
-                    'but then your video will randomly freeze.  ' +
-                    'Are you sure that you wish to enable screensharing?'
+                'Показ екрана в Safari працює некоректно: ' +
+                    'спочатку все буде добре, ' +
+                    'але потім відео почне випадково зависати.  ' +
+                    'Усе одно увімкнути показ екрана?'
             );
             if(!ok)
                 return
@@ -1359,7 +1359,7 @@ async function addShareMedia() {
     let stream = null;
     try {
         if(!('getDisplayMedia' in navigator.mediaDevices))
-            throw new Error('Your browser does not support screen sharing');
+            throw new Error('Ваш браузер не підтримує показ екрана');
         stream = await navigator.mediaDevices.getDisplayMedia({
             video: true,
             audio: true,
@@ -1395,7 +1395,7 @@ async function addFileMedia(file) {
         /** @ts-ignore */
         stream = video.mozCaptureStream();
     else {
-        displayError("This browser doesn't support file playback");
+        displayError('Цей браузер не підтримує відтворення файлів');
         return;
     }
 
@@ -1415,7 +1415,7 @@ async function addFileMedia(file) {
     let muted = getSettings().localMute;
     if(presenting && !muted) {
         setLocalMute(true, true);
-        displayWarning('You have been muted');
+        displayWarning('Ваш мікрофон вимкнено');
     }
 
     await setMedia(c, false, video);
@@ -1840,7 +1840,7 @@ function registerControlHandlers(localId, media, container) {
                 if(media.requestPictureInPicture) {
                     media.requestPictureInPicture();
                 } else {
-                    displayWarning('Picture in Picture not supported.');
+                    displayWarning('«Картинка в картинці» не підтримується.');
                 }
             };
         } else {
@@ -1862,7 +1862,7 @@ function registerControlHandlers(localId, media, container) {
                     /** @ts-ignore */
                     media.webkitRequestFullscreen();
                 } else {
-                    displayWarning('Full screen not supported!');
+                    displayWarning('Повноекранний режим не підтримується!');
                 }
             };
         } else {
@@ -1919,9 +1919,9 @@ function setMediaStatus(c) {
 
     if(!c.up && state === 'failed') {
         let from = c.username ?
-            `from user ${c.username}` :
-            'from anonymous user';
-        displayWarning(`Cannot receive media ${from}, still trying...`);
+            `від користувача ${c.username}` :
+            'від анонімного користувача';
+        displayWarning(`Не вдається отримати медіа ${from}, спроби тривають…`);
     }
 }
 
@@ -2035,7 +2035,7 @@ function inviteMenu() {
     let d = /** @type {HTMLDialogElement} */
         (document.getElementById('invite-dialog'));
     if(!('HTMLDialogElement' in window) || !d.showModal) {
-        displayError("This browser doesn't support modal dialogs");
+        displayError('Цей браузер не підтримує модальні діалоги');
         return;
     }
     d.returnValue = '';
@@ -2070,7 +2070,7 @@ document.getElementById('invite-dialog').onclose = function(e) {
         try {
             notBefore = dateFromInput(nb.value);
         } catch(e) {
-            displayError(`Couldn't parse ${nb.value}: ${e.message}`);
+            displayError(`Не вдалося розпізнати ${nb.value}: ${e.message}`);
             return;
         }
     }
@@ -2080,7 +2080,7 @@ document.getElementById('invite-dialog').onclose = function(e) {
         try {
             expires = dateFromInput(ex.value);
         } catch(e) {
-            displayError(`Couldn't parse ${ex.value}: ${e.message}`);
+            displayError(`Не вдалося розпізнати ${ex.value}: ${e.message}`);
             return;
         }
     }
@@ -2108,47 +2108,47 @@ function userMenu(elt) {
     if(id === serverConnection.id) {
         let mydata = serverConnection.users[serverConnection.id].data;
         if(mydata['raisehand'])
-            items.push({label: 'Unraise hand', onClick: () => {
+            items.push({label: 'Опустити руку', onClick: () => {
                 serverConnection.userAction(
                     'setdata', serverConnection.id, {'raisehand': null},
                 );
             }});
         else
-            items.push({label: 'Raise hand', onClick: () => {
+            items.push({label: 'Підняти руку', onClick: () => {
                 serverConnection.userAction(
                     'setdata', serverConnection.id, {'raisehand': true},
                 );
             }});
         if(serverConnection.version !== "1" &&
            serverConnection.permissions.indexOf('token') >= 0) {
-            items.push({label: 'Invite user', onClick: () => {
+            items.push({label: 'Запросити користувача', onClick: () => {
                 inviteMenu();
             }});
         }
         if(serverConnection.permissions.indexOf('present') >= 0 && canFile())
-            items.push({label: 'Broadcast file', onClick: presentFile});
-        items.push({label: 'Restart media', onClick: renegotiateStreams});
+            items.push({label: 'Транслювати файл', onClick: presentFile});
+        items.push({label: 'Перезапустити медіа', onClick: renegotiateStreams});
     } else {
-        items.push({label: 'Send file', onClick: () => {
+        items.push({label: 'Надіслати файл', onClick: () => {
             sendFile(id);
         }});
         if(serverConnection.permissions.indexOf('op') >= 0) {
             items.push({type: 'seperator'}); // sic
             if(user.permissions.indexOf('present') >= 0)
-                items.push({label: 'Forbid presenting', onClick: () => {
+                items.push({label: 'Заборонити показ', onClick: () => {
                     serverConnection.userAction('unpresent', id);
                 }});
             else
-                items.push({label: 'Allow presenting', onClick: () => {
+                items.push({label: 'Дозволити показ', onClick: () => {
                     serverConnection.userAction('present', id);
                 }});
-            items.push({label: 'Mute', onClick: () => {
+            items.push({label: 'Вимкнути мікрофон', onClick: () => {
                 serverConnection.userMessage('mute', id);
             }});
-            items.push({label: 'Kick out', onClick: () => {
+            items.push({label: 'Вилучити з групи', onClick: () => {
                 serverConnection.userAction('kick', id);
             }});
-            items.push({label: 'Identify', onClick: () => {
+            items.push({label: 'Ідентифікувати', onClick: () => {
                 serverConnection.userAction('identify', id);
             }});
         }
@@ -2223,7 +2223,7 @@ function changeUser(id, userinfo) {
  * @param {user} userinfo
  */
 function setUserStatus(id, elt, userinfo) {
-    elt.textContent = userinfo.username ? userinfo.username : '(anon)';
+    elt.textContent = userinfo.username ? userinfo.username : '(анонім)';
     if(userinfo.data.raisehand)
         elt.classList.add('user-status-raisehand');
     else
@@ -2290,11 +2290,11 @@ function displayUsername() {
     let present = serverConnection.permissions.indexOf('present') >= 0;
     let text = '';
     if(op && present)
-        text = '(op, presenter)';
+        text = '(оператор, ведучий)';
     else if(op)
-        text = 'operator';
+        text = 'оператор';
     else if(present)
-        text = 'presenter';
+        text = 'ведучий';
     document.getElementById('permspan').textContent = text;
 }
 
@@ -2367,7 +2367,7 @@ async function gotJoined(kind, group, perms, status, data, error, message) {
             setVisibility('passwordform', false);
         } else {
             token = null;
-            displayError('The server said: ' + message);
+            displayError('Сервер відповів: ' + message);
         }
         closeSafariStream();
         this.close();
@@ -2413,7 +2413,7 @@ async function gotJoined(kind, group, perms, status, data, error, message) {
         break;
     default:
         token = null;
-        displayError('Unknown join message');
+        displayError('Невідоме повідомлення про приєднання');
         closeSafariStream();
         this.close();
         return;
@@ -2421,14 +2421,14 @@ async function gotJoined(kind, group, perms, status, data, error, message) {
 
     let input = /** @type{HTMLTextAreaElement} */
         (document.getElementById('input'));
-    input.placeholder = 'Type /help for help';
+    input.placeholder = 'Введіть /help для довідки';
     setTimeout(() => {input.placeholder = '';}, 8000);
 
     if(status.locked)
-        displayWarning('This group is locked');
+        displayWarning('Ця група заблокована');
 
     if(typeof RTCPeerConnection === 'undefined')
-        displayWarning("This browser doesn't support WebRTC");
+        displayWarning('Цей браузер не підтримує WebRTC');
     else
         this.request(mapRequest(getSettings().request));
 
@@ -2452,7 +2452,7 @@ async function gotJoined(kind, group, perms, status, data, error, message) {
             }
         } else {
             displayMessage(
-                "Press Enable to enable your camera or microphone"
+                'Натисніть «Увімкнути», щоб увімкнути камеру або мікрофон'
             );
         }
     }
@@ -2466,23 +2466,23 @@ function gotFileTransfer(f) {
     let p = document.createElement('p');
     if(f.up)
         p.textContent =
-        `We have offered to send a file called "${f.name}" ` +
-        `to user ${f.username}.`;
+        `Ми запропонували надіслати файл «${f.name}» ` +
+        `користувачу ${f.username}.`;
     else
         p.textContent =
-        `User ${f.username} offered to send us a file ` +
-        `called "${f.name}" of size ${f.size}.`
+        `Користувач ${f.username} пропонує надіслати вам файл ` +
+        `«${f.name}» розміром ${f.size} байт.`
     let bno = null, byes = null;
     if(!f.up) {
         byes = document.createElement('button');
-        byes.textContent = 'Accept';
+        byes.textContent = 'Прийняти';
         byes.onclick = function(e) {
             f.receive();
         };
         byes.id = "byes-" + f.fullid();
     }
     bno = document.createElement('button');
-    bno.textContent = f.up ? 'Cancel' : 'Reject';
+    bno.textContent = f.up ? 'Скасувати' : 'Відхилити';
     bno.onclick = function(e) {
         f.cancel();
     };
@@ -2491,7 +2491,7 @@ function gotFileTransfer(f) {
     status.id = 'status-' + f.fullid();
     if(!f.up) {
         status.textContent =
-            '(Choosing "Accept" will disclose your IP address.)';
+            '(Якщо натиснути «Прийняти», ваша IP-адреса стане відома відправнику.)';
     }
     let statusp = document.createElement('p');
     statusp.id = 'statusp-' + f.fullid();
@@ -2598,15 +2598,15 @@ function gotFileTransferEvent(state, data) {
         break;
     case 'connecting':
         delFileStatusButtons(f, true, false);
-        setFileStatus(f, 'Connecting...');
+        setFileStatus(f, 'З’єднання…');
         createFileProgress(f, f.size);
         break;
     case 'connected':
-        setFileStatus(f, f.up ? 'Sending...' : 'Receiving...', f.datalen);
+        setFileStatus(f, f.up ? 'Надсилання…' : 'Отримання…', f.datalen);
         break;
     case 'done':
         delFileStatusButtons(f, true, true, true);
-        setFileStatus(f, 'Done.');
+        setFileStatus(f, 'Готово.');
         if(!f.up) {
             let url = URL.createObjectURL(data);
             let a = document.createElement('a');
@@ -2621,9 +2621,9 @@ function gotFileTransferEvent(state, data) {
     case 'cancelled':
         delFileStatusButtons(f, true, true, true);
         if(data)
-            setFileStatus(f, `Cancelled: ${data.toString()}.`);
+            setFileStatus(f, `Скасовано: ${data.toString()}.`);
         else
-            setFileStatus(f, 'Cancelled.');
+            setFileStatus(f, 'Скасовано.');
         break;
     case 'closed':
         break;
@@ -2679,8 +2679,8 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
             console.error(`Got unprivileged message of kind ${kind}`);
             return;
         }
-        let from = id ? (username || 'Anonymous') : 'The Server';
-        displayError(`${from} said: ${message}`, kind);
+        let from = id ? (username || 'Анонім') : 'Сервер';
+        displayError(`${from} повідомляє: ${message}`, kind);
         break;
     }
     case 'mute': {
@@ -2689,8 +2689,8 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
             return;
         }
         setLocalMute(true, true);
-        let by = username ? ' by ' + username : '';
-        displayWarning(`You have been muted${by}`);
+        let by = username ? ' користувачем ' + username : '';
+        displayWarning(`Ваш мікрофон вимкнено${by}`);
         break;
     }
     case 'clearchat': {
@@ -2709,34 +2709,34 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
             return;
         }
         if(error) {
-            displayError(`Token operation failed: ${message}`)
+            displayError(`Не вдалося виконати дію із запрошенням: ${message}`)
             return
         }
         if(typeof message !== 'object') {
-            displayError('Unexpected type for token');
+            displayError('Неочікуваний тип запрошення');
             return;
         }
         let f = formatToken(message, false);
         let body = formatText(f[0] + ': ' + f[1]);
         if(navigator.clipboard &&
            typeof navigator.clipboard.writeText === 'function') {
-            let button = addButton(body, 'Copy invitation', 'fa-copy');
+            let button = addButton(body, 'Копіювати запрошення', 'fa-copy');
             button.onclick = async() => {
                 try {
                     await navigator.clipboard.writeText(f[0] + ': ' + f[1]);
-                    displayMessage('Invitation copied to clipboard');
+                    displayMessage('Запрошення скопійовано до буфера обміну');
                 } catch(e) {
                     console.warn('Copy failed:', e);
-                    displayError("Couldn't copy invitation");
+                    displayError('Не вдалося скопіювати запрошення');
                 }
             };
         }
         if(typeof navigator.share === 'function') {
-            let button = addButton(body, 'Share invitation', 'fa-share-square');
+            let button = addButton(body, 'Поділитися запрошенням', 'fa-share-square');
             button.onclick = async () => {
                 try {
                     await navigator.share({
-                        title: `Invitation to Galene group ${message.group}`,
+                        title: `Запрошення до групи Galène ${message.group}`,
                         text: f[0],
                         url: f[1],
                     });
@@ -2744,7 +2744,7 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
                     if(e.name === 'AbortError')
                         return;
                     console.warn('Share failed:', e);
-                    displayError("Couldn't share invitation");
+                    displayError('Не вдалося поділитися запрошенням');
                 }
             };
         }
@@ -2757,7 +2757,7 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
             return;
         }
         if(error) {
-            displayError(`Token operation failed: ${message}`)
+            displayError(`Не вдалося виконати дію із запрошенням: ${message}`)
             return
         }
         let s = '';
@@ -2774,12 +2774,12 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
             return;
         }
         let u = message.username ?
-            'username ' + message.username :
-            'unknown username';
+            'ім’я ' + message.username :
+            'ім’я невідоме';
         let a = message.address ?
-            'address ' + message.address :
-            'unknown address';
-        localMessage(`User ${message.id} has ${u} and ${a}.`);
+            'адреса ' + message.address :
+            'адреса невідома';
+        localMessage(`Користувач ${message.id}: ${u}, ${a}.`);
         break;
     }
     case 'subgrouplist': {
@@ -2789,7 +2789,7 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
         }
         let div = document.createElement('div');
         if(message.length == 0) {
-            div.textContent = 'No subgroups.';
+            div.textContent = 'Підгруп немає.';
         } else {
             let base = groupsBase();
             for(let i = 0; i < message.length; i++) {
@@ -2807,9 +2807,11 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
                 }
                 div.appendChild(g);
                 let count =
-                    !(sg.clientCount) ? ': empty' :
-                    sg.clientCount == 1 ? ': 1 client' :
-                    `: ${sg.clientCount} clients`
+                    !(sg.clientCount) ? ': порожня' :
+                    `: ${sg.clientCount} ` + plural(
+                        sg.clientCount,
+                        'учасник', 'учасники', 'учасників',
+                    )
                 div.appendChild(document.createTextNode(count));
             }
         }
@@ -2823,6 +2825,24 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
 };
 
 /**
+ * Повертає правильну форму множини для української мови.
+ *
+ * @param {number} n
+ * @param {string} one - форма для 1 (учасник)
+ * @param {string} few - форма для 2-4 (учасники)
+ * @param {string} many - форма для 5 і більше (учасників)
+ * @returns {string}
+ */
+function plural(n, one, few, many) {
+    let n10 = n % 10, n100 = n % 100;
+    if(n10 === 1 && n100 !== 11)
+        return one;
+    if(n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20))
+        return few;
+    return many;
+}
+
+/**
  * @param {Object} token
  * @param {boolean} [details]
  */
@@ -2833,34 +2853,34 @@ function formatToken(token, details) {
     url.search = params.toString();
     let foruser = '', by = '', togroup = '';
     if(token.username)
-        foruser = ` for user ${token.username}`;
+        foruser = ` для користувача ${token.username}`;
     if(details) {
         if(token.issuedBy)
-            by = ' issued by ' + token.issuedBy;
+            by = ' від ' + token.issuedBy;
         if(token.issuedAt) {
             if(by === '')
-                by = ' issued at ' + (new Date(token.issuedAt)).toLocaleString();
+                by = ' створене ' + (new Date(token.issuedAt)).toLocaleString();
             else
-                by = by + ' at ' + (new Date(token.issuedAt)).toLocaleString();
+                by = by + ' (' + (new Date(token.issuedAt)).toLocaleString() + ')';
         }
     } else {
         if(token.group)
-            togroup = ' to group ' + token.group;
+            togroup = ' до групи ' + token.group;
     }
     let since = '';
     if(token["not-before"])
-        since = ` since ${(new Date(token['not-before'])).toLocaleString()}`
+        since = ` з ${(new Date(token['not-before'])).toLocaleString()}`
     /** @type{Date} */
     let expires = null;
     let until = '';
     if(token.expires) {
         expires = new Date(token.expires)
-        until = ` until ${expires.toLocaleString()}`;
+        until = ` до ${expires.toLocaleString()}`;
     }
     return [
         (expires && (expires >= new Date())) ?
-            `Invitation${foruser}${togroup}${by} valid${since}${until}` :
-            `Expired invitation${foruser}${togroup}${by}`,
+            `Запрошення${foruser}${togroup}${by} — дійсне${since}${until}` :
+            `Протерміноване запрошення${foruser}${togroup}${by}`,
         url.toString(),
     ];
 }
@@ -2997,9 +3017,9 @@ function addToChatbox(id, peerId, dest, nick, time, privileged, history, kind, m
                 let user = document.createElement('span');
                 if(dest)
                     user.textContent =
-                        `${nick || '(anon)'} \u2192 ${name || '(anon)'}`;
+                        `${nick || '(анонім)'} \u2192 ${name || '(анонім)'}`;
                 else
-                    user.textContent = (nick || '(anon)');
+                    user.textContent = (nick || '(анонім)');
                 user.classList.add('message-user');
                 header.appendChild(user);
             }
@@ -3026,7 +3046,7 @@ function addToChatbox(id, peerId, dest, nick, time, privileged, history, kind, m
         asterisk.textContent = '*';
         asterisk.classList.add('message-me-asterisk');
         let user = document.createElement('span');
-        user.textContent = nick || '(anon)';
+        user.textContent = nick || '(анонім)';
         user.classList.add('message-me-user');
         body.classList.add('message-me-content');
         container.appendChild(asterisk);
@@ -3063,22 +3083,22 @@ function chatMessageMenu(elt) {
 
     let items = [];
     if(messageId)
-        items.push({label: 'Delete message', onClick: () => {
+        items.push({label: 'Видалити повідомлення', onClick: () => {
             serverConnection.groupAction('clearchat', {
                 id: messageId,
                 userId: peerId,
             });
         }});
-    items.push({label: `Delete all from ${u}`,
+    items.push({label: `Видалити всі від ${u}`,
                 onClick: () => {
                     serverConnection.groupAction('clearchat', {
                         userId: peerId,
                     });
                 }});
-    items.push({label: `Identify ${u}`, onClick: () => {
+    items.push({label: `Ідентифікувати ${u}`, onClick: () => {
         serverConnection.userAction('identify', peerId);
     }});
-    items.push({label: `Kick out ${u}`, onClick: () => {
+    items.push({label: `Вилучити ${u}`, onClick: () => {
         serverConnection.userAction('kick', peerId);
     }});
 
@@ -3181,18 +3201,18 @@ function operatorPredicate() {
     if(serverConnection && serverConnection.permissions &&
        serverConnection.permissions.indexOf('op') >= 0)
         return null;
-    return 'You are not an operator';
+    return 'Ви не оператор';
 }
 
 function recordingPredicate() {
     if(serverConnection && serverConnection.permissions &&
        serverConnection.permissions.indexOf('record') >= 0)
         return null;
-    return 'You are not allowed to record';
+    return 'Вам не дозволено записувати';
 }
 
 commands.help = {
-    description: 'display this help',
+    description: 'показати цю довідку',
     f: (c, r) => {
         /** @type {string[]} */
         let cs = [];
@@ -3245,17 +3265,17 @@ commands.unset = {
 };
 
 commands.leave = {
-    description: "leave group",
+    description: 'покинути групу',
     f: (c, r) => {
         if(!serverConnection)
-            throw new Error('Not connected');
+            throw new Error('Немає з’єднання');
         serverConnection.close();
     }
 };
 
 commands.clear = {
     predicate: operatorPredicate,
-    description: 'clear the chat history',
+    description: 'очистити історію чату',
     f: (c, r) => {
         serverConnection.groupAction('clearchat');
     }
@@ -3263,8 +3283,8 @@ commands.clear = {
 
 commands.lock = {
     predicate: operatorPredicate,
-    description: 'lock this group',
-    parameters: '[message]',
+    description: 'заблокувати цю групу',
+    parameters: '[повідомлення]',
     f: (c, r) => {
         serverConnection.groupAction('lock', r);
     }
@@ -3272,7 +3292,7 @@ commands.lock = {
 
 commands.unlock = {
     predicate: operatorPredicate,
-    description: 'unlock this group, revert the effect of /lock',
+    description: 'розблокувати групу, скасувати дію /lock',
     f: (c, r) => {
         serverConnection.groupAction('unlock');
     }
@@ -3280,7 +3300,7 @@ commands.unlock = {
 
 commands.record = {
     predicate: recordingPredicate,
-    description: 'start recording',
+    description: 'почати запис',
     f: (c, r) => {
         serverConnection.groupAction('record');
     }
@@ -3288,7 +3308,7 @@ commands.record = {
 
 commands.unrecord = {
     predicate: recordingPredicate,
-    description: 'stop recording',
+    description: 'зупинити запис',
     f: (c, r) => {
         serverConnection.groupAction('unrecord');
     }
@@ -3296,7 +3316,7 @@ commands.unrecord = {
 
 commands.subgroups = {
     predicate: operatorPredicate,
-    description: 'list subgroups',
+    description: 'список підгруп',
     f: (c, r) => {
         serverConnection.groupAction('subgroups');
     }
@@ -3306,12 +3326,12 @@ commands.touchsubgroup = {
     f: (c, r) => {
         let p = parseCommand(r);
         if(!p[0])
-            throw new Error(`/${c} requires parameters`);
+            throw new Error(`/${c} потребує параметрів`);
         let url = document.location.href + p[0];
         fetch(url, {"method": "HEAD"})
             .then(r => {
                 if(r.status >= 300) {
-                    displayError(`Group ${p[0]}: ${r.status} ${r.statusText}`);
+                    displayError(`Група ${p[0]}: ${r.status} ${r.statusText}`);
                 }
             })
             .catch(e => displayError(e));
@@ -3322,12 +3342,12 @@ commands.msgsubgroup = {
     f: (c, r) => {
         let p = parseCommand(r);
         if(!p[0] || !p[1])
-            throw new Error(`/${c} requires parameters`);
+            throw new Error(`/${c} потребує параметрів`);
         let id = findUserId(p[0]);
         if(!id)
-            throw new Error(`Unknown user ${p[0]}`);
+            throw new Error(`Невідомий користувач ${p[0]}`);
         let url = document.location.href + p[1];
-        let m = `Please join the group at <${encodeURI(url)}/>.`;
+        let m = `Долучайтеся до групи: <${encodeURI(url)}/>.`;
         serverConnection.chat('', id, m);
         addToChatbox(serverConnection.id, null, id, serverConnection.username,
                      new Date(), false, false, '', m);
@@ -3358,24 +3378,24 @@ function parseExpiration(s) {
     if(e) {
         let unit = units[e[2]];
         if(!unit)
-            throw new Error(`Couldn't find unit ${e[2]}`);
+            throw new Error(`Невідома одиниця часу ${e[2]}`);
         return parseInt(e[1]) * unit;
     }
     let d = new Date(s);
     if(d.toString() === 'Invalid Date')
-        throw new Error("Couldn't parse expiration date");
+        throw new Error('Не вдалося розпізнати термін дії');
     return d;
 }
 
 function makeTokenPredicate() {
     return (serverConnection.permissions.indexOf('token') < 0 ?
-            "You don't have permission to create tokens" : null);
+            'Ви не маєте права створювати запрошення' : null);
 }
 
 function editTokenPredicate() {
     return (serverConnection.permissions.indexOf('token') < 0 ||
             serverConnection.permissions.indexOf('op') < 0 ?
-            "You don't have permission to edit or list tokens" : null);
+            'Ви не маєте права редагувати або переглядати запрошення' : null);
 }
 
 /**
@@ -3409,8 +3429,8 @@ function makeToken(template) {
 
 commands.invite = {
     predicate: makeTokenPredicate,
-    description: "create an invitation link",
-    parameters: "[username] [expiration]",
+    description: 'створити посилання-запрошення',
+    parameters: '[користувач] [термін дії]',
     f: (c, r) => {
         let p = parseCommand(r);
         let template = {};
@@ -3433,14 +3453,14 @@ function parseToken(t) {
     } else if(!/^https?:\/\//.exec(t)) {
         return t
     } else {
-        throw new Error("Couldn't parse link");
+        throw new Error('Не вдалося розпізнати посилання');
     }
 }
 
 commands.reinvite = {
     predicate: editTokenPredicate,
-    description: "extend an invitation link",
-    parameters: "link [expiration]",
+    description: 'продовжити посилання-запрошення',
+    parameters: 'посилання [термін дії]',
     f: (c, r) => {
         let p = parseCommand(r);
         let v = {}
@@ -3455,8 +3475,8 @@ commands.reinvite = {
 
 commands.revoke = {
     predicate: editTokenPredicate,
-    description: "revoke an invitation link",
-    parameters: "link",
+    description: 'відкликати посилання-запрошення',
+    parameters: 'посилання',
     f: (c, r) => {
         let token = parseToken(r);
         serverConnection.groupAction('edittoken', {
@@ -3468,7 +3488,7 @@ commands.revoke = {
 
 commands.listtokens = {
     predicate: editTokenPredicate,
-    description: "list invitation links",
+    description: 'список посилань-запрошень',
     f: (c, r) => {
         serverConnection.groupAction('listtokens');
     }
@@ -3482,7 +3502,7 @@ function renegotiateStreams() {
 }
 
 commands.renegotiate = {
-    description: 'renegotiate media streams',
+    description: 'перепогодити медіапотоки',
     f: (c, r) => {
         renegotiateStreams();
     }
@@ -3495,14 +3515,14 @@ commands.replace = {
 };
 
 commands.sharescreen = {
-    description: 'start a screen share',
+    description: 'почати показ екрана',
     f: (c, r) => {
         addShareMedia();
     }
 }
 
 commands.unsharescreen = {
-    description: 'stop screen share',
+    description: 'зупинити показ екрана',
     f: (c, r) => {
         closeUpMedia('screenshare');
     }
@@ -3558,15 +3578,15 @@ function findUserId(user) {
 }
 
 commands.msg = {
-    parameters: 'user message',
-    description: 'send a private message',
+    parameters: 'користувач повідомлення',
+    description: 'надіслати приватне повідомлення',
     f: (c, r) => {
         let p = parseCommand(r);
         if(!p[0])
-            throw new Error('/msg requires parameters');
+            throw new Error('/msg потребує параметрів');
         let id = findUserId(p[0]);
         if(!id)
-            throw new Error(`Unknown user ${p[0]}`);
+            throw new Error(`Невідомий користувач ${p[0]}`);
         serverConnection.chat('', id, p[1]);
         addToChatbox(serverConnection.id, null, id, serverConnection.username,
                      new Date(), false, false, '', p[1]);
@@ -3580,88 +3600,88 @@ commands.msg = {
 function userCommand(c, r) {
     let p = parseCommand(r);
     if(!p[0])
-        throw new Error(`/${c} requires parameters`);
+        throw new Error(`/${c} потребує параметрів`);
     let id = findUserId(p[0]);
     if(!id)
-        throw new Error(`Unknown user ${p[0]}`);
+        throw new Error(`Невідомий користувач ${p[0]}`);
     serverConnection.userAction(c, id, p[1]);
 }
 
 function userMessage(c, r) {
     let p = parseCommand(r);
     if(!p[0])
-        throw new Error(`/${c} requires parameters`);
+        throw new Error(`/${c} потребує параметрів`);
     let id = findUserId(p[0]);
     if(!id)
-        throw new Error(`Unknown user ${p[0]}`);
+        throw new Error(`Невідомий користувач ${p[0]}`);
     serverConnection.userMessage(c, id, p[1]);
 }
 
 commands.kick = {
-    parameters: 'user [message]',
-    description: 'kick out a user',
+    parameters: 'користувач [повідомлення]',
+    description: 'вилучити користувача з групи',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.identify = {
-    parameters: 'user [message]',
-    description: 'identify a user',
+    parameters: 'користувач [повідомлення]',
+    description: 'ідентифікувати користувача',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.op = {
     parameters: 'user',
-    description: 'give operator status',
+    description: 'надати права оператора',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.unop = {
     parameters: 'user',
-    description: 'revoke operator status',
+    description: 'відкликати права оператора',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.present = {
     parameters: 'user',
-    description: 'give user the right to present',
+    description: 'надати право показувати',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.unpresent = {
     parameters: 'user',
-    description: 'revoke the right to present',
+    description: 'відкликати право показувати',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.shutup = {
     parameters: 'user',
-    description: 'revoke the right to send chat messages',
+    description: 'відкликати право писати в чат',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.unshutup = {
     parameters: 'user',
-    description: 'give the right to send chat messages',
+    description: 'надати право писати в чат',
     predicate: operatorPredicate,
     f: userCommand,
 };
 
 commands.mute = {
     parameters: 'user',
-    description: 'mute a remote user',
+    description: 'вимкнути мікрофон користувача',
     predicate: operatorPredicate,
     f: userMessage,
 };
 
 commands.muteall = {
-    description: 'mute all remote users',
+    description: 'вимкнути мікрофони всіх користувачів',
     predicate: operatorPredicate,
     f: (c, r) => {
         serverConnection.userMessage('mute', null, null, true);
@@ -3669,8 +3689,8 @@ commands.muteall = {
 }
 
 commands.warn = {
-    parameters: 'user message',
-    description: 'send a warning to a user',
+    parameters: 'користувач повідомлення',
+    description: 'надіслати попередження користувачу',
     predicate: operatorPredicate,
     f: (c, r) => {
         userMessage('warning', r);
@@ -3678,18 +3698,18 @@ commands.warn = {
 };
 
 commands.wall = {
-    parameters: 'message',
-    description: 'send a warning to all users',
+    parameters: 'повідомлення',
+    description: 'надіслати попередження всім користувачам',
     predicate: operatorPredicate,
     f: (c, r) => {
         if(!r)
-            throw new Error('empty message');
+            throw new Error('порожнє повідомлення');
         serverConnection.userMessage('warning', '', r);
     },
 };
 
 commands.raise = {
-    description: 'raise hand',
+    description: 'підняти руку',
     f: (c, r) => {
         serverConnection.userAction(
             "setdata", serverConnection.id, {"raisehand": true},
@@ -3698,7 +3718,7 @@ commands.raise = {
 }
 
 commands.unraise = {
-    description: 'unraise hand',
+    description: 'опустити руку',
     f: (c, r) => {
         serverConnection.userAction(
             "setdata", serverConnection.id, {"raisehand": null},
@@ -3735,16 +3755,16 @@ function presentFile() {
 }
 
 commands.presentfile = {
-    description: 'broadcast a video or audio file',
+    description: 'транслювати відео- або аудіофайл',
     f: (c, r) => {
         presentFile();
     },
     predicate: () => {
         if(!canFile())
-            return 'Your browser does not support presenting arbitrary files';
+            return 'Ваш браузер не підтримує трансляцію довільних файлів';
         if(!serverConnection || !serverConnection.permissions ||
            serverConnection.permissions.indexOf('present') < 0)
-            return 'You are not authorised to present.';
+            return 'Вам не дозволено показувати.';
         return null;
     }
 };
@@ -3774,14 +3794,14 @@ function sendFile(id) {
 
 commands.sendfile = {
     parameters: 'user',
-    description: 'send a file (this will disclose your IP address)',
+    description: 'надіслати файл (ваша IP-адреса стане відома отримувачу)',
     f: (c, r) => {
         let p = parseCommand(r);
         if(!p[0])
-            throw new Error(`/${c} requires parameters`);
+            throw new Error(`/${c} потребує параметрів`);
         let id = findUserId(p[0]);
         if(!id)
-            throw new Error(`Unknown user ${p[0]}`);
+            throw new Error(`Невідомий користувач ${p[0]}`);
         sendFile(id);
     },
 };
@@ -3793,7 +3813,7 @@ commands.sendfile = {
  */
 async function relayTest() {
     if(!serverConnection)
-        throw new Error('not connected');
+        throw new Error('немає з’єднання');
     let conf = Object.assign({}, serverConnection.getRTCConfiguration());
     conf.iceTransportPolicy = 'relay';
     let pc1 = new RTCPeerConnection(conf);
@@ -3819,7 +3839,7 @@ async function relayTest() {
                 d2.onmessage = e => {
                     let t = parseInt(e.data);
                     if(isNaN(t))
-                        reject(new Error('corrupt data'));
+                        reject(new Error('пошкоджені дані'));
                     else
                         resolve(Date.now() - t);
                 }
@@ -3835,14 +3855,14 @@ async function relayTest() {
 
 commands['relay-test'] = {
     f: async (c, r) => {
-        localMessage('Relay test in progress...');
+        localMessage('Перевірка ретрансляції…');
         try {
             let s = Date.now();
             let rtt = await relayTest();
             let e = Date.now();
-            localMessage(`Relay test successful in ${e-s}ms, RTT ${rtt}ms`);
+            localMessage(`Ретрансляція працює: ${e-s} мс, RTT ${rtt} мс`);
         } catch(e) {
-            localMessage(`Relay test failed: ${e}`);
+            localMessage(`Перевірка ретрансляції не вдалася: ${e}`);
         }
     }
 }
@@ -3880,7 +3900,7 @@ function handleInput() {
                 let c = commands[cmd];
                 if(!c) {
                     displayError(
-                        `Unknown command /${cmd}, type /help for help`
+                        `Невідома команда /${cmd}; введіть /help для довідки`
                     );
                     return;
                 }
@@ -3906,7 +3926,7 @@ function handleInput() {
     }
 
     if(!serverConnection || !serverConnection.socket) {
-        displayError("Not connected.");
+        displayError('Немає з’єднання.');
         return;
     }
 
@@ -4087,7 +4107,7 @@ getSelectElement('test-videoselect').onchange = async function(e) {
     if(!(this instanceof HTMLSelectElement))
         throw new Error('Unexpected type for this');
     if(!cameraTest)
-        throw new Error('Camera test not started');
+        throw new Error('Перевірку камери не запущено');
     updateSettings({video: this.value});
     try {
         await cameraTest.setStream();
@@ -4102,7 +4122,7 @@ getSelectElement('test-audioselect').onchange = async function(e) {
     if(!(this instanceof HTMLSelectElement))
         throw new Error('Unexpected type for this');
     if(!cameraTest)
-        throw new Error('Camera test not started');
+        throw new Error('Перевірку камери не запущено');
     updateSettings({audio: this.value});
     try {
         await cameraTest.setStream();
@@ -4200,7 +4220,7 @@ async function serverConnect() {
         await serverConnection.connect(url);
     } catch(e) {
         console.error(e);
-        displayError(`Couldn't connect to ${url}: ${e.message}`);
+        displayError(`Не вдалося з’єднатися з ${url}: ${e.message}`);
     }
 }
 
@@ -4212,7 +4232,7 @@ async function start() {
         groupStatus = await r.json()
     } catch(e) {
         console.error(e);
-        displayWarning("Couldn't fetch status: " + e);
+        displayWarning('Не вдалося отримати стан: ' + e);
         groupStatus = {};
     }
 

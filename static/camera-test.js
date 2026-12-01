@@ -254,7 +254,7 @@ CameraTest.prototype.drawFFT = function() {
 CameraTest.prototype.setMediaChoices = async function() {
     let ds = await getPermissionsConstraints();
     if(!('video' in ds || 'audio' in ds))
-        throw new Error('No device detected');
+        throw new Error('Пристрій не виявлено');
     let stream = await navigator.mediaDevices.getUserMedia(ds);
 
     try {
@@ -267,12 +267,12 @@ CameraTest.prototype.setMediaChoices = async function() {
             let label = d.label;
             if(d.kind === 'videoinput') {
                 if(!label)
-                    label = `Camera ${cn}`;
+                    label = `Камера ${cn}`;
                 addSelectOption(this.videoselect, label, d.deviceId);
                 cn++;
             } else if(d.kind === 'audioinput') {
                 if(!label)
-                    label = `Microphone ${mn}`;
+                    label = `Мікрофон ${mn}`;
                 addSelectOption(this.audioselect, label, d.deviceId);
                 mn++;
             }

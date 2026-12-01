@@ -41,13 +41,13 @@ document.getElementById('groupform').onsubmit = async function(e) {
             });
             if(!resp.ok) {
                 if(resp.status === 404)
-                    displayError('No such group');
+                    displayError('Такої групи не існує');
                 else
-                    displayError(`The server said: ${resp.status} ${resp.statusText}`);
+                    displayError(`Сервер відповів: ${resp.status} ${resp.statusText}`);
                 return;
             }
         } catch(e) {
-            displayError(`Couldn't connect: ${e.toString()}`);
+            displayError(`Не вдалося з’єднатися: ${e.toString()}`);
             return;
         }
     } finally {
@@ -57,6 +57,24 @@ document.getElementById('groupform').onsubmit = async function(e) {
 
     location.href = url;
 };
+
+/**
+ * Повертає правильну форму множини для української мови.
+ *
+ * @param {number} n
+ * @param {string} one
+ * @param {string} few
+ * @param {string} many
+ * @returns {string}
+ */
+function plural(n, one, few, many) {
+    let n10 = n % 10, n100 = n % 100;
+    if(n10 === 1 && n100 !== 11)
+        return one;
+    if(n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20))
+        return few;
+    return many;
+}
 
 var clearErrorTimeout = null;
 
@@ -89,14 +107,14 @@ async function listPublicGroups() {
             throw new Error(`${r.status} ${r.statusText}`);
         l = await r.json();
     } catch(e) {
-        table.textContent = `Couldn't fetch groups: ${e}`;
+        table.textContent = `Не вдалося отримати список груп: ${e}`;
         div.classList.remove('nogroups');
         div.classList.add('groups');
         return;
     }
 
     if (l.length === 0) {
-        table.textContent = '(No groups found.)';
+        table.textContent = '(Груп не знайдено.)';
         div.classList.remove('groups');
         div.classList.add('nogroups');
         return;
@@ -120,10 +138,12 @@ async function listPublicGroups() {
         tr.appendChild(td2);
         let td3 = document.createElement('td');
         if(!group.redirect) {
-            let locked = group.locked ? ', locked' : '';
-            td3.textContent = `(${group.clientCount} clients${locked})`;
+            let locked = group.locked ? ', заблокована' : '';
+            td3.textContent = `(${group.clientCount} ` + plural(
+                group.clientCount, 'учасник', 'учасники', 'учасників',
+            ) + `${locked})`;
         } else {
-            td3.textContent = '(remote)';
+            td3.textContent = '(віддалена)';
         }
         tr.appendChild(td3);
         table.appendChild(tr);

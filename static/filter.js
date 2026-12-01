@@ -37,7 +37,7 @@
 function Filter(stream, definition) {
     /** @ts-ignore */
     if(!HTMLCanvasElement.prototype.captureStream) {
-        throw new Error('Filters are not supported on this platform');
+        throw new Error('Фільтри не підтримуються на цій платформі');
     }
 
     /** @type {MediaStream} */
@@ -220,7 +220,7 @@ async function workerSendReceive(worker, message, transfer) {
  */
 let filters = {
     'mirror-h': {
-        description: "Horizontal mirror",
+        description: 'Горизонтальне дзеркало',
         draw: async function(src, ctx) {
             if(!(ctx instanceof CanvasRenderingContext2D))
                 throw new Error('bad context type');
@@ -236,7 +236,7 @@ let filters = {
         },
     },
     'mirror-v': {
-        description: "Vertical mirror",
+        description: 'Вертикальне дзеркало',
         draw: async function(src, ctx) {
             if(!(ctx instanceof CanvasRenderingContext2D))
                 throw new Error('bad context type');
@@ -268,7 +268,7 @@ let filters = {
         },
     },
     'background-blur': {
-        description: 'Background blur',
+        description: 'Розмиття фону',
         predicate: async function() {
             let r = await fetch('/third-party/tasks-vision/vision_bundle.mjs', {
                 method: 'HEAD',

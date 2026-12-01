@@ -32,11 +32,11 @@ function httpError(r) {
         switch(r.status) {
             case 401: s = 'Unauthorised'; break;
             case 403: s = 'Forbidden'; break;
-            case 404: s = 'Not Found'; break;
+            case 404: s = 'Не знайдено'; break;
         }
     }
 
-    return new Error(`The server said: ${r.status} ${s}`);
+    return new Error(`Сервер відповів: ${r.status} ${s}`);
 }
 
 /**
@@ -371,7 +371,7 @@ async function createToken(group, template) {
  */
 async function updateToken(group, token, etag) {
     if(!token.token)
-        throw new Error("Unnamed token");
+        throw new Error('Запрошення без назви');
     return await updateObject(
         `/galene-api/v0/.groups/${group}/.tokens/${token.token}`,
         token, etag);
