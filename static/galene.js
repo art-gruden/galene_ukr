@@ -254,6 +254,63 @@ function isFirefox() {
 }
 
 /**
+ * Чи встановлено з’єднання із сервером.
+ *
+ * @returns {boolean}
+ */
+function isConnected() {
+    return !!(serverConnection && serverConnection.socket);
+}
+
+/**
+ * Утримувач блокування екрана (Screen Wake Lock API), або null.
+ *
+ * @type {any}
+ */
+let wakeLock = null;
+
+/**
+ * Просить браузер не гасити екран, поки триває дзвінок: на мобільних
+ * пристроях вимкнення екрана зупиняє передавання з мікрофона.  Браузер
+ * сам знімає блокування, коли вкладка стає невидимою, тому його
+ * поновлює обробник visibilitychange нижче.
+ */
+async function requestWakeLock() {
+    if(!('wakeLock' in navigator) || wakeLock)
+        return;
+    try {
+        /** @ts-ignore */
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', function(e) {
+            wakeLock = null;
+        });
+    } catch(e) {
+        wakeLock = null;
+        console.warn('Не вдалося втримати екран увімкненим:', e);
+    }
+}
+
+/**
+ * Знімає блокування екрана.
+ */
+async function releaseWakeLock() {
+    if(!wakeLock)
+        return;
+    let l = wakeLock;
+    wakeLock = null;
+    try {
+        await l.release();
+    } catch(e) {
+        console.warn('Не вдалося зняти блокування екрана:', e);
+    }
+}
+
+document.addEventListener('visibilitychange', function() {
+    if(document.visibilityState === 'visible' && isConnected())
+        requestWakeLock();
+});
+
+/**
  * setConnected is called whenever we connect or disconnect to the server.
  *
  * @param{boolean} connected
@@ -273,11 +330,13 @@ function setConnected(connected) {
         window.onresize = function(e) {
             scheduleReconsiderDownRate();
         }
+        requestWakeLock();
     } else {
         userbox.classList.add('invisible');
         connectionbox.classList.remove('invisible');
         hideVideo();
         window.onresize = null;
+        releaseWakeLock();
     }
 }
 
