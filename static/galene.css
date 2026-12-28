@@ -785,7 +785,7 @@ h1 {
     margin-right: 0.4em;
     font-size: 1.1em;
     text-align: left;
-    width: 5.8em;
+    width: 7.4em;
 }
 
 #videoselect {
@@ -1460,4 +1460,35 @@ header .collapse:hover {
 #header {
     display: flex;
     margin-right: 0.4em;
+}
+
+/* Кількість учасників біля назви кімнати */
+.title-block {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8em;
+}
+
+.participant-count {
+    color: #dbd9d9;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+@media only screen and (max-width: 600px) {
+    .title-block {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0;
+    }
+
+    .title-block .header-title {
+        line-height: 1.3;
+    }
+
+    .participant-count {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
 }

@@ -337,6 +337,7 @@ function setConnected(connected) {
         hideVideo();
         window.onresize = null;
         releaseWakeLock();
+        updateParticipantCount();
     }
 }
 
@@ -2323,6 +2324,7 @@ function delUser(id) {
  * @param {string} kind
  */
 function gotUser(id, kind) {
+    updateParticipantCount();
     switch(kind) {
     case 'add':
         addUser(id, serverConnection.users[id]);
@@ -2341,6 +2343,33 @@ function gotUser(id, kind) {
         console.warn('Unknown user kind', kind);
         break;
     }
+}
+
+/**
+ * Службові учасники, яких не рахуємо за людей (малими літерами).
+ */
+const notPeople = ['плеер', 'плеєр', 'player', 'recording'];
+
+/**
+ * Показує біля назви кімнати кількість учасників без Плеєра та запису.
+ */
+function updateParticipantCount() {
+    let elt = document.getElementById('participant-count');
+    if(!elt)
+        return;
+    let users = (serverConnection && serverConnection.users) || {};
+    let count = 0;
+    for(let id in users) {
+        let user = users[id];
+        if((user.permissions || []).indexOf('system') >= 0)
+            continue;
+        if(notPeople.indexOf((user.username || '').trim().toLowerCase()) >= 0)
+            continue;
+        count++;
+    }
+    elt.textContent = `В кімнаті ${count} ` +
+        plural(count, 'учасник', 'учасники', 'учасників');
+    elt.classList.toggle('invisible', count === 0);
 }
 
 function displayUsername() {
