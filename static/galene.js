@@ -2192,7 +2192,16 @@ function userMenu(elt) {
         items.push({label: 'Надіслати файл', onClick: () => {
             sendFile(id);
         }});
-        if(serverConnection.permissions.indexOf('op') >= 0) {
+        let op = serverConnection.permissions.indexOf('op') >= 0;
+        // Вимкнути чужий мікрофон може кожен, хто має право писати в чат.
+        if(op || (isPerson(user) &&
+                  serverConnection.permissions.indexOf('message') >= 0))
+            items.push({label: 'Вимкнути мікрофон', onClick: () => {
+                serverConnection.userMessage('mute', id);
+                displayMessage('Надіслано запит вимкнути мікрофон: ' +
+                               (user.username || '(анонім)'));
+            }});
+        if(op) {
             items.push({type: 'seperator'}); // sic
             if(user.permissions.indexOf('present') >= 0)
                 items.push({label: 'Заборонити показ', onClick: () => {
@@ -2202,9 +2211,6 @@ function userMenu(elt) {
                 items.push({label: 'Дозволити показ', onClick: () => {
                     serverConnection.userAction('present', id);
                 }});
-            items.push({label: 'Вимкнути мікрофон', onClick: () => {
-                serverConnection.userMessage('mute', id);
-            }});
             items.push({label: 'Вилучити з групи', onClick: () => {
                 serverConnection.userAction('kick', id);
             }});
@@ -2234,6 +2240,10 @@ function addUser(id, userinfo) {
         if(!elt || !(elt instanceof HTMLElement))
             throw new Error("Couldn't find user div");
         userMenu(elt);
+    });
+    user.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        userMenu(user);
     });
 
     let us = div.children;
@@ -2350,6 +2360,13 @@ function gotUser(id, kind) {
  */
 const notPeople = ['плеер', 'плеєр', 'player', 'recording'];
 
+/** Людина, а не службовий учасник (запис чи плеєр). */
+function isPerson(user) {
+    if((user.permissions || []).indexOf('system') >= 0)
+        return false;
+    return notPeople.indexOf((user.username || '').trim().toLowerCase()) < 0;
+}
+
 /**
  * Показує біля назви кімнати кількість учасників без Плеєра та запису.
  */
@@ -2360,12 +2377,8 @@ function updateParticipantCount() {
     let users = (serverConnection && serverConnection.users) || {};
     let count = 0;
     for(let id in users) {
-        let user = users[id];
-        if((user.permissions || []).indexOf('system') >= 0)
-            continue;
-        if(notPeople.indexOf((user.username || '').trim().toLowerCase()) >= 0)
-            continue;
-        count++;
+        if(isPerson(users[id]))
+            count++;
     }
     elt.textContent = `В кімнаті ${count} ` +
         plural(count, 'учасник', 'учасники', 'учасників');
@@ -2772,7 +2785,9 @@ function gotUserMessage(id, dest, username, time, privileged, kind, error, messa
         break;
     }
     case 'mute': {
-        if(!privileged) {
+        // Звичайний учасник може вимкнути лише конкретну людину;
+        // «вимкнути всіх» лишається операторам.
+        if(!privileged && dest !== serverConnection.id) {
             console.error(`Got unprivileged message of kind ${kind}`);
             return;
         }
